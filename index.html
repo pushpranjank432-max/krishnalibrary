@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Krishana Library – Amount & Money Management</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #f0f2f5; margin: 0; padding: 20px; overflow-x: hidden; }
+        .container { max-width: 1500px; margin: auto; background: white; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); padding: 20px; position: relative; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .left-header { display: flex; align-items: center; gap: 15px; }
+        .hamburger { background: none; border: none; font-size: 28px; cursor: pointer; color: #2c3e50; padding: 0 8px; border-radius: 8px; }
+        .hamburger:hover { background: #e2e8f0; }
+        .library-title h1 { margin: 0; font-size: 1.8rem; color: #b8860b; letter-spacing: 2px; text-shadow: 1px 1px 0 #f0e68c; }
+        .three-lines { margin-top: 8px; font-size: 0.8rem; color: #2c3e50; background: #fef9e6; padding: 6px 12px; border-radius: 12px; display: inline-block; border-left: 4px solid #b8860b; cursor: pointer; }
+        .three-lines:hover { background: #f5e6c4; }
+        .three-lines div { line-height: 1.4; }
+        .right-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .search-corner { background: #f8f9fa; padding: 6px 12px; border-radius: 40px; border: 1px solid #ddd; display: flex; align-items: center; gap: 8px; }
+        .search-corner label { font-weight: bold; font-size: 0.85rem; }
+        #searchMobile { padding: 6px 12px; border: 1px solid #ccc; border-radius: 30px; font-size: 0.85rem; width: 180px; outline: none; }
+        .shift-filter { background: #f8f9fa; padding: 6px 12px; border-radius: 40px; border: 1px solid #ddd; display: flex; align-items: center; gap: 8px; }
+        #shiftFilterSelect { padding: 6px 12px; border-radius: 30px; border: 1px solid #ccc; background: white; font-size: 0.85rem; }
+        .three-dots { background: none; border: none; font-size: 28px; cursor: pointer; padding: 0 8px; border-radius: 50%; }
+        .three-dots:hover { background: #e2e8f0; }
+        .dropdown-menu { position: absolute; top: 55px; right: 20px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.15); width: 200px; display: none; z-index: 200; overflow: hidden; }
+        .dropdown-menu.show { display: block; }
+        .dropdown-menu button { width: 100%; padding: 12px 16px; text-align: left; background: none; border: none; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+        .dropdown-menu button:hover { background: #f1f5f9; }
+        .btn-add { background: #2ecc71; color: white; border: none; padding: 10px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; margin: 15px 0; }
+        .table-wrapper { overflow-x: auto; margin-top: 15px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { background: #2c3e50; color: white; padding: 12px 8px; text-align: left; }
+        td { border-bottom: 1px solid #e2e8f0; padding: 10px 8px; vertical-align: middle; }
+        tr.inactive-row { background-color: #ffe6e6 !important; }
+        tr.inactive-row:hover { background-color: #ffcccc !important; }
+        .action-buttons button { margin: 0 3px; padding: 5px 10px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .activate-btn { background: #2ecc71; color: white; }
+        .deactivate-btn { background: #e74c3c; color: white; }
+        .edit-profile-btn { background: #3498db; color: white; }
+        .sidebar { position: fixed; top: 0; left: -280px; width: 280px; height: 100%; background: white; box-shadow: 2px 0 12px rgba(0,0,0,0.15); transition: left 0.3s ease; z-index: 1001; padding: 20px 0; display: flex; flex-direction: column; }
+        .sidebar.open { left: 0; }
+        .sidebar-header { padding: 0 20px 15px; border-bottom: 1px solid #eee; font-weight: bold; color: #b8860b; }
+        .sidebar-item { padding: 14px 20px; cursor: pointer; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #f0f0f0; }
+        .sidebar-item:hover { background: #fef9e6; }
+        .overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 1000; display: none; }
+        .overlay.show { display: block; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1100; }
+        .modal-content { background: white; width: 600px; max-width: 90%; padding: 25px; border-radius: 20px; max-height: 80vh; overflow-y: auto; }
+        .modal-content input, .modal-content select, .modal-content textarea { width: 100%; padding: 8px 12px; margin: 8px 0 12px; border: 1px solid #ccc; border-radius: 8px; }
+        .modal-buttons { display: flex; justify-content: flex-end; gap: 10px; margin-top: 15px; }
+        .save-btn { background: #3498db; color: white; }
+        .cancel-btn { background: #95a5a6; color: white; }
+        .danger-btn { background: #e74c3c; color: white; }
+        .stats { margin-top: 20px; font-size: 0.85rem; color: #7f8c8d; text-align: right; }
+        .recycle-item, .shift-item, .money-item { background: #f8f9fa; padding: 10px; margin-bottom: 10px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .money-total { font-weight: bold; background: #e2e8f0; }
+        @media (max-width: 700px) { .header-top { flex-direction: column; align-items: start; gap: 10px; } .right-controls { align-self: flex-end; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header-top">
+        <div class="left-header">
+            <button class="hamburger" id="hamburgerBtn">☰</button>
+            <div class="library-title">
+                <h1 id="libraryNameDisplay">📖 KRISHANA LIBRARY</h1>
+                <div class="three-lines" id="clickableThreeLines">
+                    <div id="line1">📍 Near City Center, Main Road</div>
+                    <div id="line2">⏰ Mon-Sat: 9am – 7pm | Sun: Closed</div>
+                    <div id="line3">📞 +91 98765 43210 | krishana@lib.com</div>
+                    <div id="line4">🕒 Shift: Morning 9am–1pm / Evening 4pm–8pm</div>
+                </div>
+            </div>
+        </div>
+        <div class="right-controls">
+            <div class="search-corner">
+                <label>📱 Search:</label>
+                <input type="text" id="searchMobile" placeholder="Mobile no...">
+            </div>
+            <div class="shift-filter">
+                <label>📅 Dashboard:</label>
+                <select id="shiftFilterSelect"></select>
+            </div>
+            <button class="three-dots" id="threeDotsBtn">⋮</button>
+            <div id="dropdownMenu" class="dropdown-menu">
+                <button id="dropdownExportBtn">📎 Export Data (CSV)</button>
+                <button id="dropdownAboutBtn">ℹ️ About</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="libraryTable">
+            <thead>
+                <tr>
+                    <th>Student Name</th><th>Duration</th><th>Seat No.</th><th>Amount (₹)</th><th>Fee/Dues</th>
+                    <th>Contact</th><th>Reg Date</th><th>Inactive Date</th><th>Shift</th><th>Address</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+    <div><button class="btn-add" id="openAddModalBtn">➕ Add New Student</button></div>
+    <div class="stats" id="stats"></div>
+</div>
+
+<!-- Sidebar -->
+<div id="sidebar" class="sidebar">
+    <div class="sidebar-header">📚 MENU</div>
+    <div class="sidebar-item" data-action="dashboard">🏠 All Students</div>
+    <div class="sidebar-item" data-action="add">➕ Add New Student</div>
+    <div class="sidebar-item" data-action="recycle">🗑️ Recycle Bin</div>
+    <div class="sidebar-item" data-action="manageShifts">⏰ Manage Shift Dashboards</div>
+    <div class="sidebar-item" data-action="money">💰 Money Management (Shift by Shift)</div>
+    <div class="sidebar-item" data-action="export">📎 Export Data (CSV)</div>
+    <div class="sidebar-item" data-action="settings">⚙️ Library Settings</div>
+    <div class="sidebar-item" data-action="about">ℹ️ About</div>
+</div>
+<div id="overlay" class="overlay"></div>
+
+<!-- Modals -->
+<div id="dataModal" class="modal"><div class="modal-content"><h3 id="modalTitle">Add New Student</h3><input type="hidden" id="editIndex" value="-1"><label>Student Name:</label><input type="text" id="studentName"><label>Duration:</label><input type="text" id="duration" placeholder="e.g., 6 months"><label>Seat No.:</label><input type="text" id="seatNo"><label>Amount (₹):</label><input type="number" id="amount" step="1" value="0"><label>Fee Paid/Dues:</label><input type="text" id="feeStatus"><label>Contact:</label><input type="tel" id="contact"><label>Reg Date (YYYY-MM-DD):</label><input type="text" id="regDate" maxlength="10"><label>Shift:</label><select id="shiftSelect"></select><label>Address:</label><input type="text" id="address"><div class="modal-buttons"><button class="cancel-btn" id="closeModalBtn">Cancel</button><button class="save-btn" id="saveDataBtn">Save</button></div></div></div>
+
+<div id="settingsModal" class="modal"><div class="modal-content"><h3>⚙️ Library Settings</h3><label>Library Name:</label><input type="text" id="settingsLibName"><label>Line 1 (Address):</label><input type="text" id="settingsLine1"><label>Line 2 (Timings):</label><input type="text" id="settingsLine2"><label>Line 3 (Contact):</label><input type="text" id="settingsLine3"><label>🕒 Shift Time (Line 4):</label><input type="text" id="settingsShiftTime"><div class="modal-buttons"><button class="cancel-btn" id="closeSettingsBtn">Cancel</button><button class="save-btn" id="saveSettingsBtn">Save</button></div></div></div>
+
+<div id="recycleModal" class="modal"><div class="modal-content"><h3>🗑️ Recycle Bin</h3><div id="recycleList"></div><div class="modal-buttons"><button id="emptyRecycleBtn" class="danger-btn">Empty Recycle Bin</button><button class="cancel-btn" id="closeRecycleBtn">Close</button></div></div></div>
+
+<div id="shiftsModal" class="modal"><div class="modal-content"><h3>⏰ Manage Shift Dashboards</h3><p>Create or delete shifts. Each shift becomes a filter option.</p><div id="shiftsList"></div><div style="display:flex; gap:10px; margin-top:10px;"><input type="text" id="newShiftName" placeholder="e.g., 6am-9am" style="flex:1"><button id="addShiftBtn" class="save-btn">Add Shift</button></div><div class="modal-buttons"><button class="cancel-btn" id="closeShiftsBtn">Close</button></div></div></div>
+
+<div id="moneyModal" class="modal"><div class="modal-content"><h3>💰 Money Management (Shift by Shift)</h3><div id="moneySummary"></div><div class="modal-buttons"><button class="cancel-btn" id="closeMoneyBtn">Close</button></div></div></div>
+
+<div id="aboutModal" class="modal"><div class="modal-content"><h3>📘 About</h3><p>Version 6.0 – Amount column & Money Management per shift.</p><div class="modal-buttons"><button class="cancel-btn" id="closeAboutBtn">Close</button></div></div></div>
+
+<script>
+    // ---------- DATA ----------
+    let libraryData = [];        // each student has shift, active, deactivatedAt, amount
+    let deletedData = [];
+    let shiftsList = ["6am-9am", "10am-1pm", "4pm-8pm"];
+
+    let libSettings = {
+        libName: "📖 KRISHANA LIBRARY",
+        line1: "📍 Near City Center, Main Road",
+        line2: "⏰ Mon-Sat: 9am – 7pm | Sun: Closed",
+        line3: "📞 +91 98765 43210 | krishana@lib.com",
+        shiftTime: "🕒 Shift: Morning 9am–1pm / Evening 4pm–8pm"
+    };
+
+    let currentShiftFilter = "all";
+
+    // Helper functions
+    function parseDurationToMonths(dur) {
+        if (!dur) return 0;
+        const m = dur.toLowerCase().match(/(\d+(?:\.\d+)?)\s*(month|year|months|years)/);
+        if (!m) return 0;
+        const num = parseFloat(m[1]);
+        return m[2].startsWith("year") ? num*12 : num;
+    }
+
+    function computeInactiveDate(reg, dur) {
+        if (!reg) return "";
+        const d = new Date(reg);
+        if (isNaN(d)) return "";
+        const months = parseDurationToMonths(dur);
+        if (months===0) return "";
+        const inc = new Date(d);
+        inc.setMonth(inc.getMonth()+months);
+        return `${inc.getFullYear()}-${String(inc.getMonth()+1).padStart(2,'0')}-${String(inc.getDate()).padStart(2,'0')}`;
+    }
+
+    function isExpired(inactive) {
+        if (!inactive) return false;
+        const today = new Date(); today.setHours(0,0,0,0);
+        return new Date(inactive) < today;
+    }
+
+    // Auto-delete inactive after 60 days
+    function autoDeleteInactiveStudents() {
+        let moved = false;
+        const now = new Date();
+        for (let i = 0; i < libraryData.length; i++) {
+            const student = libraryData[i];
+            if (student.active === false && student.deactivatedAt) {
+                const deactivatedDate = new Date(student.deactivatedAt);
+                const daysInactive = (now - deactivatedDate) / (1000 * 60 * 60 * 24);
+                if (daysInactive >= 60) {
+                    deletedData.push({ ...student, deletedAt: new Date().toISOString() });
+                    libraryData.splice(i,1);
+                    i--;
+                    moved = true;
+                }
+            }
+        }
+        if (moved) {
+            saveAllData();
+            renderTable();
+        }
+    }
+
+    function updateExpiryStatus() {
+        let changed = false;
+        for (let rec of libraryData) {
+            if (isExpired(rec.inactiveDate) && rec.active !== false) {
+                rec.active = false;
+                if (!rec.deactivatedAt) rec.deactivatedAt = new Date().toISOString();
+                changed = true;
+            }
+        }
+        if (changed) saveAllData();
+    }
+
+    // Save/Load
+    function saveAllData() {
+        localStorage.setItem("krishanaLibraryData", JSON.stringify(libraryData));
+        localStorage.setItem("krishanaDeletedData", JSON.stringify(deletedData));
+        localStorage.setItem("krishanaShiftsList", JSON.stringify(shiftsList));
+        localStorage.setItem("krishanaLibrarySettings", JSON.stringify(libSettings));
+    }
+
+    function loadAllData() {
+        const storedData = localStorage.getItem("krishanaLibraryData");
+        if (storedData) libraryData = JSON.parse(storedData);
+        else {
+            libraryData = [
+                { studentName:"Riya Sharma", duration:"6 months", seatNo:"S101", amount:500, feeStatus:"Paid", contact:"9876543210", regDate:"2025-01-10", address:"Delhi", active:true, shift:"6am-9am", inactiveDate:"", deactivatedAt:null },
+                { studentName:"Amit Verma", duration:"1 year", seatNo:"S205", amount:1200, feeStatus:"500 Due", contact:"9123456789", regDate:"2024-02-15", address:"Mumbai", active:false, shift:"10am-1pm", inactiveDate:"", deactivatedAt: new Date().toISOString() }
+            ];
+        }
+        const storedDeleted = localStorage.getItem("krishanaDeletedData");
+        deletedData = storedDeleted ? JSON.parse(storedDeleted) : [];
+        const storedShifts = localStorage.getItem("krishanaShiftsList");
+        if (storedShifts) shiftsList = JSON.parse(storedShifts);
+        else shiftsList = ["6am-9am", "10am-1pm", "4pm-8pm"];
+        const storedSettings = localStorage.getItem("krishanaLibrarySettings");
+        if (storedSettings) libSettings = JSON.parse(storedSettings);
+        if (!libSettings.shiftTime) libSettings.shiftTime = "🕒 Shift: Morning 9am–1pm / Evening 4pm–8pm";
+        for (let rec of libraryData) {
+            rec.inactiveDate = computeInactiveDate(rec.regDate, rec.duration);
+            if (isExpired(rec.inactiveDate) && rec.active !== false) {
+                rec.active = false;
+                if (!rec.deactivatedAt) rec.deactivatedAt = new Date().toISOString();
+            }
+            if (rec.amount === undefined) rec.amount = 0;
+        }
+        updateExpiryStatus();
+        autoDeleteInactiveStudents();
+        applySettingsToUI();
+        populateShiftFilterDropdown();
+        renderTable();
+        setInterval(() => autoDeleteInactiveStudents(), 60 * 60 * 1000);
+    }
+
+    function applySettingsToUI() {
+        document.getElementById("libraryNameDisplay").innerHTML = libSettings.libName;
+        document.getElementById("line1").innerHTML = libSettings.line1;
+        document.getElementById("line2").innerHTML = libSettings.line2;
+        document.getElementById("line3").innerHTML = libSettings.line3;
+        document.getElementById("line4").innerHTML = libSettings.shiftTime;
+    }
+
+    // Money Management: show per shift totals
+    function showMoneyManagement() {
+        const summaryDiv = document.getElementById("moneySummary");
+        summaryDiv.innerHTML = "";
+        let grandTotal = 0;
+        const shiftTotals = {};
+        for (let shift of shiftsList) shiftTotals[shift] = { count: 0, amount: 0 };
+        for (let student of libraryData) {
+            const s = student.shift;
+            if (shiftTotals[s]) {
+                shiftTotals[s].count++;
+                shiftTotals[s].amount += (student.amount || 0);
+                grandTotal += (student.amount || 0);
+            } else {
+                // student shift might have been deleted; count as "Other"
+                if (!shiftTotals["Other"]) shiftTotals["Other"] = { count: 0, amount: 0 };
+                shiftTotals["Other"].count++;
+                shiftTotals["Other"].amount += (student.amount || 0);
+                grandTotal += (student.amount || 0);
+            }
+        }
+        for (let [shift, data] of Object.entries(shiftTotals)) {
+            const div = document.createElement("div");
+            div.className = "money-item";
+            div.innerHTML = `<strong>${shift}</strong> <span>👥 ${data.count} students | 💰 ₹${data.amount.toLocaleString()}</span>`;
+            summaryDiv.appendChild(div);
+        }
+        const totalDiv = document.createElement("div");
+        totalDiv.className = "money-item money-total";
+        totalDiv.innerHTML = `<strong>📊 GRAND TOTAL</strong> <span>💰 ₹${grandTotal.toLocaleString()}</span>`;
+        summaryDiv.appendChild(totalDiv);
+        document.getElementById("moneyModal").style.display = "flex";
+    }
+
+    // Recycle bin functions
+    function restoreFromRecycleBin(idx) {
+        const restored = deletedData[idx];
+        delete restored.deletedAt;
+        restored.active = true;
+        restored.deactivatedAt = null;
+        libraryData.push(restored);
+        deletedData.splice(idx,1);
+        saveAllData();
+        renderTable();
+        refreshRecycleModal();
+    }
+    function emptyRecycleBin() {
+        if (confirm("Permanently delete all items?")) {
+            deletedData = [];
+            saveAllData();
+            refreshRecycleModal();
+            renderTable();
+        }
+    }
+    function refreshRecycleModal() {
+        const container = document.getElementById("recycleList");
+        container.innerHTML = "";
+        if (deletedData.length === 0) { container.innerHTML = "<p>Recycle bin is empty.</p>"; return; }
+        deletedData.forEach((item, idx) => {
+            const div = document.createElement("div");
+            div.className = "recycle-item";
+            div.innerHTML = `<div><strong>${item.studentName}</strong> (${item.contact})<br><small>Deleted: ${new Date(item.deletedAt).toLocaleString()}</small></div>
+                             <button class="save-btn" data-restore="${idx}">Restore</button>`;
+            div.querySelector("button").onclick = () => restoreFromRecycleBin(idx);
+            container.appendChild(div);
+        });
+    }
+    function openRecycleModal() { refreshRecycleModal(); document.getElementById("recycleModal").style.display = "flex"; }
+
+    // Shift management
+    function populateShiftFilterDropdown() {
+        const select = document.getElementById("shiftFilterSelect");
+        select.innerHTML = '<option value="all">📋 All Students</option>';
+        shiftsList.forEach(shift => {
+            select.innerHTML += `<option value="${shift}">⏰ ${shift}</option>`;
+        });
+        select.value = currentShiftFilter;
+        select.onchange = (e) => {
+            currentShiftFilter = e.target.value;
+            renderTable();
+        };
+        const modalShiftSelect = document.getElementById("shiftSelect");
+        if (modalShiftSelect) {
+            modalShiftSelect.innerHTML = shiftsList.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
+    }
+
+    function openShiftsManager() {
+        const container = document.getElementById("shiftsList");
+        container.innerHTML = "";
+        shiftsList.forEach((shift, idx) => {
+            const div = document.createElement("div");
+            div.className = "shift-item";
+            div.innerHTML = `<span><strong>${shift}</strong></span>
+                             <button class="danger-btn" data-del="${idx}" style="padding:5px 12px;">Delete</button>`;
+            div.querySelector("button").onclick = () => {
+                if (confirm(`Delete shift "${shift}"? Students with this shift will become unassigned.`)) {
+                    shiftsList.splice(idx,1);
+                    for (let rec of libraryData) {
+                        if (rec.shift === shift) rec.shift = shiftsList[0] || "";
+                    }
+                    saveAllData();
+                    populateShiftFilterDropdown();
+                    openShiftsManager();
+                    renderTable();
+                }
+            };
+            container.appendChild(div);
+        });
+        document.getElementById("shiftsModal").style.display = "flex";
+    }
+    document.getElementById("addShiftBtn").onclick = () => {
+        const newShift = document.getElementById("newShiftName").value.trim();
+        if (newShift && !shiftsList.includes(newShift)) {
+            shiftsList.push(newShift);
+            saveAllData();
+            populateShiftFilterDropdown();
+            openShiftsManager();
+            document.getElementById("newShiftName").value = "";
+        } else alert("Enter a unique shift name.");
+    };
+    document.getElementById("closeShiftsBtn").onclick = () => document.getElementById("shiftsModal").style.display = "none";
+
+    // Render table (with amount column)
+    function renderTable() {
+        updateExpiryStatus();
+        let filtered = [...libraryData];
+        if (currentShiftFilter !== "all") {
+            filtered = filtered.filter(s => s.shift === currentShiftFilter);
+        }
+        const search = document.getElementById("searchMobile").value.trim().toLowerCase();
+        if (search) filtered = filtered.filter(r => r.contact.toLowerCase().includes(search));
+
+        const tbody = document.getElementById("tableBody");
+        tbody.innerHTML = "";
+        if (filtered.length === 0) {
+            const row = tbody.insertRow();
+            row.insertCell(0).colSpan = 11;
+            row.insertCell(0).textContent = "📭 No records found.";
+            document.getElementById("stats").innerHTML = `Total active: ${libraryData.length} | Showing: 0`;
+            return;
+        }
+        filtered.forEach(rec => {
+            const idx = libraryData.findIndex(r => r.studentName===rec.studentName && r.contact===rec.contact && r.seatNo===rec.seatNo && r.regDate===rec.regDate);
+            const row = tbody.insertRow();
+            if (!rec.active) row.classList.add("inactive-row");
+            row.insertCell(0).textContent = rec.studentName;
+            row.insertCell(1).textContent = rec.duration;
+            row.insertCell(2).textContent = rec.seatNo;
+            row.insertCell(3).textContent = `₹${(rec.amount || 0).toLocaleString()}`;
+            row.insertCell(4).textContent = rec.feeStatus;
+            row.insertCell(5).textContent = rec.contact;
+            row.insertCell(6).textContent = rec.regDate;
+            row.insertCell(7).textContent = rec.inactiveDate || "—";
+            row.insertCell(8).textContent = rec.shift || "—";
+            row.insertCell(9).textContent = rec.address;
+            const actCell = row.insertCell(10);
+            actCell.className = "action-buttons";
+            const editBtn = document.createElement("button"); editBtn.textContent="✏️ Edit"; editBtn.className="edit-profile-btn"; editBtn.onclick=()=>openEditModal(idx);
+            const actBtn = document.createElement("button"); actBtn.textContent="✅ Active"; actBtn.className="activate-btn"; actBtn.onclick=()=>{
+                if(!isExpired(rec.inactiveDate)) {
+                    rec.active = true;
+                    rec.deactivatedAt = null;
+                    saveAllData();
+                    renderTable();
+                } else alert("Cannot activate: Inactive Date passed.");
+            };
+            const deactBtn = document.createElement("button"); deactBtn.textContent="❌ Inactive"; deactBtn.className="deactivate-btn"; deactBtn.onclick=()=>{
+                rec.active = false;
+                if (!rec.deactivatedAt) rec.deactivatedAt = new Date().toISOString();
+                saveAllData();
+                renderTable();
+            };
+            actCell.appendChild(editBtn);
+            actCell.appendChild(actBtn);
+            actCell.appendChild(deactBtn);
+        });
+        document.getElementById("stats").innerHTML = `📊 Active: ${libraryData.length} | Deleted: ${deletedData.length} | Dashboard: ${currentShiftFilter==="all"?"All Students":currentShiftFilter} (${filtered.length})`;
+    }
+
+    // Edit / Add with amount
+    function openEditModal(idx) {
+        const r = libraryData[idx];
+        document.getElementById("modalTitle").innerText = "✏️ Edit Student";
+        document.getElementById("editIndex").value = idx;
+        document.getElementById("studentName").value = r.studentName;
+        document.getElementById("duration").value = r.duration;
+        document.getElementById("seatNo").value = r.seatNo;
+        document.getElementById("amount").value = r.amount || 0;
+        document.getElementById("feeStatus").value = r.feeStatus;
+        document.getElementById("contact").value = r.contact;
+        document.getElementById("regDate").value = r.regDate;
+        document.getElementById("address").value = r.address;
+        const shiftSelect = document.getElementById("shiftSelect");
+        shiftSelect.innerHTML = shiftsList.map(s => `<option value="${s}" ${r.shift===s ? "selected" : ""}>${s}</option>`).join('');
+        document.getElementById("dataModal").style.display = "flex";
+    }
+    function openAddModal() {
+        document.getElementById("modalTitle").innerText = "➕ Add New Student";
+        document.getElementById("editIndex").value = "-1";
+        document.getElementById("studentName").value = "";
+        document.getElementById("duration").value = "";
+        document.getElementById("seatNo").value = "";
+        document.getElementById("amount").value = 0;
+        document.getElementById("feeStatus").value = "";
+        document.getElementById("contact").value = "";
+        document.getElementById("regDate").value = "";
+        document.getElementById("address").value = "";
+        const shiftSelect = document.getElementById("shiftSelect");
+        shiftSelect.innerHTML = shiftsList.map(s => `<option value="${s}">${s}</option>`).join('');
+        if (shiftsList.length) shiftSelect.value = shiftsList[0];
+        document.getElementById("dataModal").style.display = "flex";
+    }
+    function saveRecord() {
+        const editIdx = parseInt(document.getElementById("editIndex").value);
+        let regDate = document.getElementById("regDate").value.trim();
+        if (regDate && /^\d{8}$/.test(regDate.replace(/\D/g,''))) {
+            let d = regDate.replace(/\D/g,'');
+            regDate = d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8);
+            document.getElementById("regDate").value = regDate;
+        }
+        const newRec = {
+            studentName: document.getElementById("studentName").value.trim(),
+            duration: document.getElementById("duration").value.trim(),
+            seatNo: document.getElementById("seatNo").value.trim(),
+            amount: parseInt(document.getElementById("amount").value) || 0,
+            feeStatus: document.getElementById("feeStatus").value.trim(),
+            contact: document.getElementById("contact").value.trim(),
+            regDate: regDate,
+            address: document.getElementById("address").value.trim(),
+            shift: document.getElementById("shiftSelect").value,
+            active: true,
+            deactivatedAt: null
+        };
+        newRec.inactiveDate = computeInactiveDate(newRec.regDate, newRec.duration);
+        if (!newRec.studentName || !newRec.contact) { alert("Name and Contact required."); return; }
+        if (!newRec.regDate || !newRec.duration) { alert("Reg Date and Duration required."); return; }
+        if (isExpired(newRec.inactiveDate)) {
+            newRec.active = false;
+            newRec.deactivatedAt = new Date().toISOString();
+        }
+        if (editIdx === -1) libraryData.push(newRec);
+        else {
+            const old = libraryData[editIdx];
+            if (old.active === false && newRec.active === true) newRec.deactivatedAt = null;
+            else if (old.active === false && newRec.active === false) newRec.deactivatedAt = old.deactivatedAt;
+            libraryData[editIdx] = newRec;
+        }
+        saveAllData();
+        closeModal();
+        renderTable();
+    }
+    function closeModal() { document.getElementById("dataModal").style.display = "none"; }
+
+    // Settings
+    function openSettingsModal() {
+        document.getElementById("settingsLibName").value = libSettings.libName.replace(/^📖\s*/, '');
+        document.getElementById("settingsLine1").value = libSettings.line1;
+        document.getElementById("settingsLine2").value = libSettings.line2;
+        document.getElementById("settingsLine3").value = libSettings.line3;
+        document.getElementById("settingsShiftTime").value = libSettings.shiftTime.replace(/^🕒\s*/, '');
+        document.getElementById("settingsModal").style.display = "flex";
+    }
+    function saveSettings() {
+        let newName = document.getElementById("settingsLibName").value.trim();
+        if (!newName) newName = "KRISHANA LIBRARY";
+        if (!newName.startsWith("📖")) newName = "📖 " + newName;
+        libSettings.libName = newName;
+        libSettings.line1 = document.getElementById("settingsLine1").value.trim() || "📍 Address";
+        libSettings.line2 = document.getElementById("settingsLine2").value.trim() || "⏰ Timings";
+        libSettings.line3 = document.getElementById("settingsLine3").value.trim() || "📞 Contact";
+        let shift = document.getElementById("settingsShiftTime").value.trim();
+        libSettings.shiftTime = shift ? "🕒 " + shift : "🕒 Shift: Morning 9am–1pm / Evening 4pm–8pm";
+        saveAllData();
+        applySettingsToUI();
+        closeSettingsModal();
+    }
+    function closeSettingsModal() { document.getElementById("settingsModal").style.display = "none"; }
+
+    // Export CSV (including amount)
+    function exportToCSV() {
+        if (libraryData.length === 0) { alert("No active data."); return; }
+        const headers = ["Student Name","Duration","Seat No.","Amount (₹)","Fee/Dues","Contact","Reg Date","Inactive Date","Shift","Address","Active"];
+        const rows = libraryData.map(rec => [
+            rec.studentName, rec.duration, rec.seatNo, rec.amount, rec.feeStatus, rec.contact,
+            rec.regDate, rec.inactiveDate, rec.shift, rec.address, rec.active?"Active":"Inactive"
+        ]);
+        const csv = [headers, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g,'""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], {type:"text/csv"});
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "krishana_students.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+
+    // Sidebar & dropdown events
+    function openSidebar() { document.getElementById("sidebar").classList.add("open"); document.getElementById("overlay").classList.add("show"); }
+    function closeSidebar() { document.getElementById("sidebar").classList.remove("open"); document.getElementById("overlay").classList.remove("show"); }
+    document.getElementById("hamburgerBtn").onclick = openSidebar;
+    document.getElementById("overlay").onclick = closeSidebar;
+    document.querySelectorAll(".sidebar-item").forEach(item => {
+        item.addEventListener("click", (e) => {
+            const action = item.getAttribute("data-action");
+            closeSidebar();
+            if (action === "dashboard") { currentShiftFilter = "all"; document.getElementById("shiftFilterSelect").value = "all"; renderTable(); }
+            else if (action === "add") openAddModal();
+            else if (action === "recycle") openRecycleModal();
+            else if (action === "manageShifts") openShiftsManager();
+            else if (action === "money") showMoneyManagement();
+            else if (action === "export") exportToCSV();
+            else if (action === "settings") openSettingsModal();
+            else if (action === "about") document.getElementById("aboutModal").style.display = "flex";
+        });
+    });
+    const threeDots = document.getElementById("threeDotsBtn");
+    const dropdown = document.getElementById("dropdownMenu");
+    threeDots.onclick = (e) => { e.stopPropagation(); dropdown.classList.toggle("show"); };
+    window.onclick = (e) => { if (!threeDots.contains(e.target) && !dropdown.contains(e.target)) dropdown.classList.remove("show"); };
+    document.getElementById("dropdownExportBtn").onclick = () => { exportToCSV(); dropdown.classList.remove("show"); };
+    document.getElementById("dropdownAboutBtn").onclick = () => { document.getElementById("aboutModal").style.display = "flex"; dropdown.classList.remove("show"); };
+    document.getElementById("closeAboutBtn").onclick = () => document.getElementById("aboutModal").style.display = "none";
+    document.getElementById("emptyRecycleBtn").onclick = emptyRecycleBin;
+    document.getElementById("closeRecycleBtn").onclick = () => document.getElementById("recycleModal").style.display = "none";
+    document.getElementById("closeMoneyBtn").onclick = () => document.getElementById("moneyModal").style.display = "none";
+    document.getElementById("openAddModalBtn").onclick = openAddModal;
+    document.getElementById("closeModalBtn").onclick = closeModal;
+    document.getElementById("saveDataBtn").onclick = saveRecord;
+    document.getElementById("searchMobile").oninput = renderTable;
+    document.getElementById("clickableThreeLines").onclick = openSettingsModal;
+    document.getElementById("closeSettingsBtn").onclick = closeSettingsModal;
+    document.getElementById("saveSettingsBtn").onclick = saveSettings;
+    document.getElementById("regDate").addEventListener("input", function(e) {
+        let val = this.value.replace(/\D/g,'');
+        if (val.length >= 4) val = val.slice(0,4)+'-'+val.slice(4);
+        if (val.length >= 7) val = val.slice(0,7)+'-'+val.slice(7,9);
+        this.value = val.slice(0,10);
+    });
+    window.onclick = function(e) {
+        if (e.target === document.getElementById("dataModal")) closeModal();
+        if (e.target === document.getElementById("settingsModal")) closeSettingsModal();
+        if (e.target === document.getElementById("recycleModal")) document.getElementById("recycleModal").style.display = "none";
+        if (e.target === document.getElementById("shiftsModal")) document.getElementById("shiftsModal").style.display = "none";
+        if (e.target === document.getElementById("moneyModal")) document.getElementById("moneyModal").style.display = "none";
+        if (e.target === document.getElementById("aboutModal")) document.getElementById("aboutModal").style.display = "none";
+    };
+    loadAllData();
+</script>
+</body>
+</html>
